@@ -35,6 +35,8 @@ const LAYOUT = [
   { top: "86%", left: "68%" },
 ];
 
+type ContainerRef = React.RefObject<HTMLDivElement | null>;
+
 function FloatingPill({
   label,
   position,
@@ -44,7 +46,7 @@ function FloatingPill({
   label: string;
   position: { top: string; left: string };
   index: number;
-  containerRef: React.RefObject<HTMLDivElement | null>;
+  containerRef: ContainerRef;
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -53,9 +55,10 @@ function FloatingPill({
   const springY = useSpring(y, { stiffness: 60, damping: 12, mass: 1.4 });
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    const container = containerRef.current;
+    if (!container) return;
 
+    const rect = container.getBoundingClientRect();
     const pillRect = e.currentTarget.getBoundingClientRect();
 
     const px = pillRect.left + pillRect.width / 2;
