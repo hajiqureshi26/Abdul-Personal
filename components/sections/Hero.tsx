@@ -45,8 +45,8 @@ function FloatingPill({
 }: {
   label: string;
   position: { top: string; left: string };
-  index: number;
-  containerRef: React.RefObject<HTMLDivElement>;
+  index: number
+  containerRef: React.RefObject<HTMLDivElement |null>
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
