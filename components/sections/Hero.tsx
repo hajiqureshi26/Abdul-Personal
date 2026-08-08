@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 
 const SKILLS = [
   "Java",
@@ -9,9 +9,9 @@ const SKILLS = [
   "REST APIs",
   "Postman",
   "Git / GitHub",
-  "Ci/Cd pipelines",
+  "CI/CD pipelines",
   "Docker",
-  "KUbernetes",
+  "Kubernetes",
   "Terraform",
   "SQL Tuning",
   "API Testing",
@@ -20,8 +20,6 @@ const SKILLS = [
   "Server management",
 ];
 
-// Fixed layout positions (in %) so pills feel intentionally scattered,
-// not randomly jittered on every render.
 const LAYOUT = [
   { top: "8%", left: "6%" },
   { top: "18%", left: "62%" },
@@ -45,31 +43,30 @@ function FloatingPill({
 }: {
   label: string;
   position: { top: string; left: string };
-  index: number
-  containerRef: React.RefObject<HTMLDivElement |null>
+  index: number;
+  containerRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  // Weightless spring: low stiffness + higher mass = slow, floaty settle.
+
   const springX = useSpring(x, { stiffness: 60, damping: 12, mass: 1.4 });
   const springY = useSpring(y, { stiffness: 60, damping: 12, mass: 1.4 });
 
-  function handlePointerMove(e: React.PointerEvent) {
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    // Gentle repulsion field: pills drift away from wherever the cursor is
-    // within the whole hero, proportionally to inverse distance.
-    const pillRect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+
+    const pillRect = e.currentTarget.getBoundingClientRect();
+
     const px = pillRect.left + pillRect.width / 2;
     const py = pillRect.top + pillRect.height / 2;
+
     const distX = px - e.clientX;
     const distY = py - e.clientY;
     const dist = Math.max(Math.hypot(distX, distY), 1);
+
     const force = Math.min(2400 / (dist * dist), 1) * 26;
+
     x.set((distX / dist) * force);
     y.set((distY / dist) * force);
   }
@@ -80,7 +77,12 @@ function FloatingPill({
       style={{ top: position.top, left: position.left, x: springX, y: springY }}
       initial={{ opacity: 0, scale: 0.6 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: 0.6 + index * 0.05, type: "spring", stiffness: 120, damping: 14 }}
+      transition={{
+        delay: 0.6 + index * 0.05,
+        type: "spring",
+        stiffness: 120,
+        damping: 14,
+      }}
       onPointerMove={handlePointerMove}
     >
       <motion.div
@@ -100,19 +102,15 @@ function FloatingPill({
 }
 
 export function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const headline = "Backend engineer, built for scale.";
   const words = headline.split(" ");
 
   return (
-    <section
-      id="hero"
-      className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-6"
-    >
-      <div className="ambient-glow" />
-
-      {/* Anti-gravity skill field, fills the section behind/around the headline */}
+    <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-24">
+      
+      {/* Floating Skills */}
       <div
         ref={containerRef}
         className="pointer-events-none absolute inset-0 md:pointer-events-auto"
@@ -128,6 +126,7 @@ export function Hero() {
         ))}
       </div>
 
+      {/* Content */}
       <div className="relative z-10 mx-auto max-w-3xl text-center">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
@@ -160,7 +159,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.55 }}
-          className="mx-auto mt-6 max-w-xl text-balance text-base text-muted md:text-lg"
+          className="mx-auto mt-6 max-w-xl text-base text-muted md:text-lg"
         >
           I design and ship reliable APIs and data-driven systems — Java,
           MySQL, and clean architecture underneath every screen a user taps.
@@ -176,20 +175,15 @@ export function Hero() {
             href="#projects"
             whileHover={{ scale: 1.04, y: -2 }}
             whileTap={{ scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 300, damping: 18 }}
             className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-bg shadow-glow"
           >
             View Projects
           </motion.a>
+
           <motion.a
             href="#contact"
-            whileHover={{
-              scale: 1.04,
-              y: -2,
-              borderColor: "rgba(126,241,255,0.6)",
-            }}
+            whileHover={{ scale: 1.04, y: -2 }}
             whileTap={{ scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 300, damping: 18 }}
             className="glass rounded-full px-7 py-3 text-sm font-semibold text-white"
           >
             Contact Me
